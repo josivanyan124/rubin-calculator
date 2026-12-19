@@ -1,0 +1,409 @@
+<!DOCTYPE html><html lang="en-US"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Change Rubin rental and financing terms to compare five-year cash flow, present value and returns for NVIDIA and a neocloud.">
+<meta name="author" content="@YanJosivan">
+<meta name="theme-color" content="#102c46">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Vera Rubin cash flow calculator">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Compare buying GPUs with sharing rental revenue. Adjust pricing, financing and utilization to see five-year returns.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:creator" content="@YanJosivan">
+<meta name="twitter:title" content="Vera Rubin cash flow calculator">
+<meta name="twitter:description" content="Buy Rubin GPUs or share rental revenue with NVIDIA? Run your own five-year scenario.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23102c46'/%3E%3Cpath fill='%23fff' d='M6 11h6v14H6zM14 7h6v18h-6z'/%3E%3Cpath fill='%235ce0ba' d='M22 14h5v11h-5z'/%3E%3C/svg%3E">
+<title>Vera Rubin cash flow calculator | @YanJosivan</title>
+<style>
+:root{--ink:#102c46;--blue:#15466e;--green:#00765e;--mint:#e5f5ef;--border:#d5e1e8;--quiet:#486279;--loss:#a43b29;background:#f1f6f9;color:var(--ink);font:15px/1.48 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0}main{max-width:1260px;margin:auto;padding:22px 28px 18px}header,footer,.row,.brands,.head,.caption,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:0 2px 18px;border-bottom:1px solid #cad9e2}.brands{font-size:12px;color:var(--quiet);font-weight:500}.brands svg{display:block;height:auto}.sep{width:1px;height:21px;background:#bcd0dc;margin:0 5px}
+.by{color:var(--green);font-weight:700;font-size:13px}.by time{color:var(--quiet);font-weight:500;margin-left:14px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3.2vw,39px);line-height:1.13;letter-spacing:-1.5px}h2{font-size:20px;letter-spacing:-.6px;line-height:1.27}h3{font-size:14px;line-height:1.36}p{color:var(--quiet);line-height:1.55}.head{margin:22px 0 20px;flex-wrap:wrap}.head p{font-size:14px;margin-top:6px}
+.grid{display:grid;grid-template-columns:324px minmax(0,1fr);gap:17px;align-items:start}section,details.panel{border:1px solid var(--border);background:#fff;border-radius:14px;min-width:0}section{padding:22px 23px}#inputs{padding:20px 19px}.row h2{margin:1px 0}
+button,input,select{font:inherit;color:var(--ink);font-variant-numeric:tabular-nums}button,select,summary{cursor:pointer}button{font-size:12.5px;border-radius:7px;line-height:1.3;font-weight:630;border:1px solid #c2d3df;background:white;color:var(--blue);padding:8px 12px}button:hover{background:#edf5fa}button:disabled{opacity:.52;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #4cbbac;outline-offset:2px}a{color:#086d59;text-underline-offset:2px;font-weight:620}
+#csv{background:var(--ink);border-color:var(--ink);color:white;display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:10px 15px}#csv:hover{background:var(--blue)}
+#reset{font-size:12px;padding:6px 10px}.seg{display:flex;padding:3px;background:#edf3f6;border-radius:9px;gap:2px}.seg button{border:0;color:#445f74;background:transparent;border-radius:6px;white-space:nowrap;padding:7px 12px;font-size:12px;min-height:30px}.seg button[aria-pressed=true]{color:#fff;background:var(--blue)}.seg button:hover[aria-pressed=false]{background:#dbe9f0}
+#basis{margin:15px 0 7px;width:100%}#basis button{flex:1;padding:7px 4px}#basis button[aria-pressed=true]{background:var(--green)}
+small,.tiny{font-size:12.5px;color:var(--quiet);line-height:1.48}small{display:block}#logic{min-height:37px}
+.controls{display:grid;grid-template-columns:1fr;gap:10px;margin:15px 0}
+.controls label{font-size:13px;font-weight:520;display:grid;grid-template-columns:minmax(0,1fr) 106px;gap:8px;align-items:center;line-height:1.34}
+.field{display:flex;align-items:center;width:100%;border-radius:7px;background:#f9fbfc;border:1px solid #c5d6e1;min-height:38px;padding:0 8px;gap:3px;color:#466581;font-size:12px;font-weight:550}
+.field:focus-within{border-color:var(--green);background:#fff;box-shadow:0 0 0 2px #d5f0e8}.field input{outline:none;border:0;padding:6px 0;min-width:0;width:100%;text-align:right;color:#123f66;font-size:14px;font-weight:650;background:transparent;appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.field:has(:invalid){border-color:var(--loss)}#error{font-size:12px;font-weight:600;color:var(--loss);margin:5px 0}#error:empty{display:none}
+#advanced{margin-top:15px;border-top:1px solid var(--border);padding-top:14px}summary{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:660;gap:12px;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:"";width:7px;height:7px;border-right:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(45deg);flex-shrink:0;margin:0 3px 4px 0}details[open]>summary:after{transform:rotate(225deg);margin-top:5px}
+#advanced h3{color:var(--green);font-size:13px;margin-top:18px}#advanced .controls{margin:9px 0 10px;gap:8px}#targetnote{margin:8px 0 0}#advanced+small{margin-top:4px}
+#results{min-width:0}.muted{color:var(--quiet)}.caption{align-items:center;flex-wrap:wrap}.caption .tiny{margin-top:4px}
+#conclusion{background:var(--mint);color:#174842;border-left:3px solid #149679;border-radius:0 7px 7px 0;padding:12px 14px;font-size:14px;line-height:1.55;margin:15px 0 9px}#conclusion b{color:#005844}
+table{font-size:13px;width:100%;border-collapse:collapse;font-weight:460;line-height:1.35}td,th{text-align:right;padding:9px 12px;border-bottom:1px solid #e2ebf0;white-space:nowrap}thead th{font-size:12px;font-weight:630;color:var(--quiet);vertical-align:bottom}tr>*:first-child{text-align:left;white-space:normal}tbody th{font-weight:480}tbody tr:last-child>*{border-bottom:none}
+#table table{table-layout:fixed;font-size:14px}#table thead th{background:#fff;font-size:13px;white-space:normal;font-weight:650;line-height:1.28;color:var(--ink);padding-top:9px;padding-bottom:11px}#table thead span{display:block;font-weight:490;color:var(--quiet);font-size:12px;margin-top:2px}#table tr>*:first-child{width:35%}#table tr>*:nth-child(3){color:var(--green)}#table tr>*:nth-child(4){color:var(--blue)}#table tbody td{font-weight:540}#table .subtotal>*{font-weight:670;background:#f2f7fa}#table .net>*{font-weight:720;background:#edf4f8;color:var(--blue);font-size:14px}#table .focus>*{background:var(--mint);color:#006853;font-weight:730;font-size:15px;padding-top:11px;padding-bottom:11px}#table .return>*{font-weight:660;border:0;padding-top:11px}
+.loss,.loss b{color:var(--loss)!important}.good{color:var(--green)}#definitions{font-size:12.5px;margin:12px 1px 1px}#definitions b{font-weight:650;color:var(--ink)}#definitions span{display:block;margin:5px 0}.stale #results,.stale .extras{opacity:.38}
+.extras{margin-top:16px;display:grid;gap:10px}.panel>summary{padding:16px 22px;font-size:15px;letter-spacing:-.25px}.panel>summary:hover{color:var(--green)}.panel .inside{padding:0 22px 18px}.panel p,.panel li{font-size:13px}.panel p+p{margin-top:8px}.panel .inside>p{margin:3px 0 10px}.panel strong{color:var(--ink)}.panel .inside small{margin-top:10px}.panel thead th{background:#edf3f7}
+.scroll{max-width:100%;overflow:auto}.scroll table{min-width:545px}.scroll thead th{white-space:normal}.scroll th:first-child{min-width:64px}.legend{display:flex;gap:17px;align-items:center;font-size:12px;margin:8px 0}.legend span::before{display:inline-block;content:"";width:10px;height:10px;margin-right:6px;background:var(--blue)}.legend span+span::before{background:#13a185}
+.bar{display:grid;grid-template-columns:47px 1fr 66px 84px;gap:10px;align-items:center;font-size:13px;text-align:right;margin:9px 0}.bar>:first-child{text-align:left}.stack{display:flex;min-width:0;background:#eff4f8;border-radius:3px;overflow:hidden;height:23px}.stack i{background:var(--blue)}.stack i+i{background:#13a185}.bar b{color:var(--green)}.bar.label{font-size:12px;color:var(--quiet)}.bar.label span:nth-child(2){text-align:left}.info{background:#eff8f5;padding:12px 14px;border-left:3px solid var(--green);margin-top:14px!important;color:#214d45}
+ul,ol{color:var(--quiet);padding-left:21px;margin:8px 0}li+li{margin-top:8px}.inside h3{margin:16px 0 8px}.inside h3:first-child{margin-top:0}footer{font-size:12px;color:var(--quiet);padding:14px 2px;flex-wrap:wrap}.mobile{display:none}
+@media(min-width:1150px){#table td,#table tbody th{padding-top:10px;padding-bottom:10px}}
+@media(max-width:1080px){.grid{grid-template-columns:296px minmax(0,1fr);gap:12px}main{padding:18px}section,#inputs{padding:16px}#table tr>*:first-child{width:32%}#table td,#table th{padding:8px 7px}#table table,#table .focus>*,#table .net>*{font-size:13px}#table thead th{font-size:12px}#table thead span{font-size:11px}}
+@media(max-width:912px){.grid{grid-template-columns:minmax(0,1fr)}.controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}.controls label{display:flex;flex-direction:column;justify-content:space-between;gap:6px;align-items:stretch;font-size:13px}.field input{font-size:16px}.field{gap:6px}#basis{margin:0;width:260px;flex-shrink:0}.pick{margin-top:12px;display:flex;gap:15px;align-items:center}#logic{min-height:0}.mobile{display:inline}#table tr>*:first-child{width:35%}.head p{font-size:13px}#table table,#table .net>*,#table .focus>*{font-size:14px}#table thead th{font-size:13px}.by time{display:block;margin:1px 0 0;text-align:right;font-size:11px}}
+@media(max-width:660px){main{padding:13px 10px 0}header{padding:0 3px 11px;gap:8px;flex-wrap:wrap}.brands{font-size:10px;gap:7px}.brands .sep{height:17px;margin:0 1px}.brands svg:first-child{width:100px}.brands svg:last-child{width:106px}.by{display:none}.head{margin:14px 2px;gap:8px}.head h1{font-size:25px;line-height:1.18;letter-spacing:-1px}.head p{font-size:12px;margin:5px 0 0}.head #csv{display:none}#inputs,section{padding:14px;border-radius:11px}.controls{grid-template-columns:1fr 1fr;gap:9px 14px;margin:11px 0 9px}.controls label{font-size:12px;line-height:1.2;gap:4px}.field{min-height:35px}.field input{padding:5px 0}.pick{display:block;margin-top:10px}#basis{width:100%;margin:0 0 6px}h2{font-size:18px}.seg button{padding:5px 9px}.tiny,small,#definitions{font-size:11.5px}#targetnote{margin:5px 0}#advanced{margin-top:11px;padding-top:10px}summary{font-size:13px}.panel>summary{padding:13px 14px;font-size:14px}.panel .inside{padding:0 14px 14px}.caption{gap:8px}.caption h2{font-size:17px}#units{margin:0}#units button{font-size:11px;min-height:27px;padding:5px 8px}#conclusion{margin:11px 0 4px;font-size:13px;padding:9px 11px}#table table{font-size:clamp(10.25px,3.07vw,13px)}#table td,#table th{padding:8px 3px}#table thead th,#table thead span{font-size:inherit}#table tr>*:first-child{width:31%}#table .focus>*,#table .net>*{font-size:inherit}#table thead th{font-size:11px}#table .focus>*{padding:10px 3px}#table thead span{font-size:10px}#table table th{overflow-wrap:anywhere}#table .long{display:none}.bar{grid-template-columns:31px 1fr 46px 59px;gap:6px;font-size:12px}.bar.label{font-size:11px}#csv2{display:block;margin:12px auto 0;width:100%;min-height:38px}.extras{margin:12px 0 0;gap:9px}.panel .inside p,.panel li{font-size:12px}footer{font-size:11px;gap:6px}.scroll td,.scroll th{padding:7px 6px}}
+@media(min-width:661px){#csv2{display:none}}
+@media(max-width:360px){.brands svg:first-child{width:82px}.brands svg:last-child{width:93px}.brands{gap:6px}.head h1{font-size:23px}.controls{gap:8px}.controls label{font-size:11px}#table td,#table th{padding-left:1px;padding-right:1px}.caption h2{font-size:16px}#units button{font-size:10px;padding:4px 7px}}
+@media print{body,html{background:white}main{padding:0}button,#csv,#csv2,#reset,.seg button[aria-pressed=false]{display:none!important}section,.panel,table{break-inside:avoid}.grid{display:block}.controls{grid-template-columns:repeat(3,1fr)}#inputs{margin:10px auto}*{print-color-adjust:exact}.scroll{overflow:visible}table{font-size:11px}}
+#jumpto{display:none}#results,#inputs{scroll-margin-top:10px}
+@media(max-width:912px){#jumpto{display:block;font-size:12px;text-align:right;margin-top:7px}}
+@media(min-width:913px) and (min-height:820px){#results{position:sticky;top:12px}}
+@media print{#jumpto{display:none!important}#results{position:static}}
+
+.web-actions{display:flex;align-items:center;gap:9px}#share{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;font-size:13px;border:1px solid #afc7cd;background:#fff;color:#006451}
+#share:hover{background:#e5f5ef}#share[hidden],#copybox[hidden]{display:none}
+#copybox{margin:0 0 15px;padding:12px 15px;align-items:center;gap:14px;border:1px solid #bad7cf;border-radius:9px;background:#fff;color:var(--ink);font-size:13px;display:flex}
+#copyurl{min-width:0;flex:1;padding:8px;border-radius:6px;border:1px solid var(--border)}
+#sharestatus{position:fixed;z-index:5;bottom:20px;left:50%;transform:translateX(-50%);box-shadow:0 4px 14px #193e6133;background:#103350;color:#fff;padding:11px 18px;border-radius:10px;max-width:90vw;text-align:center;font-size:14px}#sharestatus:empty{display:none}
+@media (max-width:1080px) and (min-width:661px){.head{align-items:flex-start}.head p{max-width:490px}.web-actions{flex-wrap:wrap}}
+@media (max-width:660px){.head{gap:11px}.web-actions{width:100%}#share,.head #csv{display:flex;justify-content:center;align-items:center;font-size:12px;padding:8px 6px;flex:1;gap:5px}#share[hidden]{display:none}#csv2{display:none}.head #csv svg,#share svg{width:15px;height:15px}#copybox{align-items:stretch;flex-direction:column;gap:6px}}
+@media (max-width:355px){.head #csv,#share{font-size:11px}.head #csv svg,#share svg{display:none}}
+@media print{.web-actions,#share,#copybox,#sharestatus{display:none!important}}
+
+</style></head>
+<body><main>
+<header><div class="brands"><svg role="img" aria-label="NVIDIA" width="123" height="25" viewBox="215 523 2070 394"><defs><style>.cls-1{fill:#76b900;}</style></defs><path id="Eye_Mark" class="cls-1" d="M436.93785,640.78361v-35.49175c3.4459-.24553,6.92613-.42918,10.4726-.54024,97.07249-3.05104,160.75618,83.40761,160.75618,83.40761,0,0-68.78225,95.53503-142.53101,95.53503-10.62215,0-20.12751-1.71234-28.69777-4.58826v-107.62396c37.79122,4.56486,45.3879,21.25692,68.11388,59.12728l50.52954-42.60379s-36.88389-48.37696-99.0625-48.37696c-6.76609,0-13.23133.47815-19.58092,1.15504M436.93785,523.54106v53.0144c3.48438-.27548,6.97313-.49739,10.4726-.62333,134.99401-4.54781,222.93894,110.70911,222.93894,110.70911,0,0-101.01819,122.83652-206.25515,122.83652-9.64223,0-18.67162-.89028-27.15639-2.39142v32.76954c7.25714.92242,14.77052,1.46463,22.61492,1.46463,97.93719,0,168.75864-50.01037,237.34237-109.20595,11.3631,9.10406,57.91698,31.25152,67.49078,40.95975-65.2126,54.58595-217.17638,98.58388-303.32785,98.58388-8.30134,0-16.28653-.50177-24.12021-1.25321v46.05397h372.23407v-392.91789h-372.23407ZM436.93785,779.10599v27.98036c-90.57969-16.14985-115.72071-110.3077-115.72071-110.3077,0,0,43.48994-48.18696,115.72071-55.99504v30.69842c-.05553,0-.09183-.01487-.14102-.01487-37.90229-4.55218-67.51832,30.86283-67.51832,30.86283,0,0,16.59175,59.61825,67.65934,76.776M276.05771,692.6985s53.68509-79.21639,160.88014-87.40665v-28.7364c-118.72891,9.52895-221.54711,110.08578-221.54711,110.08578,0,0,58.23072,168.35047,221.54711,183.76373v-30.54909c-119.84569-15.0781-160.88014-147.15739-160.88014-147.15739Z"></path><path id="NVIDIA" d="M1479.66576,597.78723l.02592,257.90666h72.83585v-257.90223l-72.86177-.00443ZM906.67774,597.43677v258.25712h73.48583v-196.09803l56.92818.01949c18.8585,0,32.28898,4.69251,41.37629,14.3888,11.5213,12.27737,16.22358,32.06825,16.22358,68.28803v113.4017l71.18818-.01297.01297-142.67253c0-101.83834-64.91535-115.57162-128.42042-115.57162h-130.7946M1596.94459,597.79587v257.89802h118.13971c62.94459,0,83.48829-10.46877,105.70657-33.93954,15.70652-16.47653,25.85275-52.64668,25.85275-92.1744,0-36.24991-8.58863-68.59087-23.57472-88.73-26.98413-36.0142-65.86086-43.05408-123.8987-43.05408h-102.22561ZM1669.19603,653.95164h31.31755c45.4339,0,74.81747,20.40298,74.81747,73.34165,0,52.95174-29.38356,73.35472-74.81747,73.35472h-31.31755v-146.69636ZM1374.64705,597.79587l-60.78862,204.3991-58.24896-204.38603-78.62696-.01307,83.18745,257.89802h104.97972l83.84098-257.89802h-74.3436ZM1880.53784,855.69389h72.84869v-257.88495l-72.86597-.01307.01728,257.89802ZM2084.72543,597.88892l-101.70877,257.71614h71.82122l16.09133-45.55054h120.36811l15.23266,45.55054h77.97807l-102.48525-257.73763-97.29737.02149ZM2132.0067,644.90644l44.12286,120.73556h-89.63895l45.51609-120.73556Z"></path></svg><span class="sep"></span><span>Price benchmark</span><svg role="img" aria-label="WhiteFiber" width="137" height="21" viewBox="0 0 209 28">
+<path d="M165.3 23.1033V3.6814H173.152C174.78 3.6814 176.13 3.94035 177.203 4.45827C178.294 4.97619 179.117 5.70682 179.672 6.65017C180.227 7.57502 180.505 8.66634 180.505 9.92414C180.505 11.2559 180.162 12.4212 179.478 13.4201C178.794 14.4004 177.749 15.1125 176.343 15.5565L181.06 23.1033H176.26L172.181 16.0004H169.434V23.1033H165.3ZM169.434 12.7264H172.347C173.883 12.7264 174.937 12.4952 175.51 12.0328C176.084 11.5519 176.371 10.849 176.371 9.92414C176.371 8.99929 176.084 8.30565 175.51 7.84322C174.937 7.3623 173.883 7.12184 172.347 7.12184H169.434V12.7264Z" fill="#2C353D"></path>
+<path d="M147.194 23.1033V3.6814H160.734V7.12184H151.356V11.4501H159.902V14.7796H151.356V19.6628H160.734V23.1033H147.194Z" fill="#2C353D"></path>
+<path d="M127.792 23.0908V3.66895H136.088C138.271 3.66895 139.871 4.13137 140.888 5.05622C141.924 5.96257 142.442 7.22962 142.442 8.85736C142.442 9.85619 142.192 10.7163 141.693 11.4377C141.212 12.1406 140.555 12.6492 139.723 12.9637C140.833 13.2226 141.702 13.7498 142.331 14.5452C142.96 15.3221 143.274 16.3394 143.274 17.5972C143.274 18.707 143.043 19.6781 142.581 20.5105C142.118 21.3243 141.388 21.9625 140.389 22.4249C139.39 22.8688 138.077 23.0908 136.449 23.0908H127.792ZM131.927 19.9278H135.7C136.995 19.9278 137.892 19.7059 138.391 19.2619C138.891 18.818 139.14 18.1614 139.14 17.292C139.14 16.4226 138.891 15.7475 138.391 15.2666C137.91 14.7671 137.004 14.5174 135.672 14.5174H131.927V19.9278ZM131.927 11.6874H135.256C136.384 11.6874 137.17 11.4654 137.614 11.0215C138.077 10.5776 138.308 9.97643 138.308 9.21805C138.308 8.44117 138.086 7.84927 137.642 7.44234C137.198 7.0354 136.412 6.83193 135.284 6.83193H131.927V11.6874Z" fill="#2C353D"></path>
+<path d="M117.958 23.0908V3.66895H122.092V23.0908H117.958Z" fill="#2C353D"></path>
+<path d="M99.27 23.0908V3.66895H112.56V7.10939H103.404V11.9926H111.728V15.3221H103.404V23.0908H99.27Z" fill="#2C353D"></path>
+<path d="M80.4954 23.0908V3.66895H94.0352V7.10939H84.6572V11.4377H93.2028V14.7672H84.6572V19.6504H94.0352V23.0908H80.4954Z" fill="#2C353D"></path>
+<path d="M66.1722 23.0908V7.10939H59.9294V3.66895H76.549V7.10939H70.3063V23.0908H66.1722Z" fill="#2C353D"></path>
+<path d="M51.4395 23.0908V3.66895H55.5735V23.0908H51.4395Z" fill="#2C353D"></path>
+<path d="M29.9033 23.1203V3.69849H34.0374V11.4117H42.3611V3.69849H46.4951V23.1203H42.3611V14.8522H34.0374V23.1203H29.9033Z" fill="#2C353D"></path>
+<path d="M5.12087 23.0907L0.126709 3.66895H4.45498L7.47923 17.3752L11.2248 3.66895H15.1092L18.9381 17.4306L22.212 3.66895H26.2073L21.1854 23.0907H17.0514L13.0283 9.21802L9.25493 23.0907H5.12087Z" fill="#2C353D"></path>
+<path d="M185.202 5.66921C185.202 2.90845 187.44 0.67041 190.201 0.67041H203.198C205.958 0.67041 208.196 2.90845 208.196 5.66921V21.5404C208.196 24.3011 205.958 26.5392 203.198 26.5392H190.201C187.44 26.5392 185.202 24.3011 185.202 21.5403V5.66921Z" fill="#EEEEEE"></path>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M184.572 5.66957C184.572 2.56114 187.091 0.0412598 190.2 0.0412598H203.197C206.305 0.0412598 208.825 2.56114 208.825 5.66957V21.5407C208.825 24.6491 206.305 27.169 203.197 27.169H190.2C187.091 27.169 184.572 24.6491 184.572 21.5407V5.66957ZM190.2 1.30028C187.787 1.30028 185.831 3.25647 185.831 5.66957V21.5407C185.831 23.9538 187.787 25.91 190.2 25.91H203.197C205.61 25.91 207.566 23.9538 207.566 21.5407V5.66957C207.566 3.25648 205.61 1.30028 203.197 1.30028H190.2Z" fill="#DADCDD"></path>
+<path d="M189.692 23.1507V20.3179H203.541V23.1507H189.692Z" fill="#2C353D"></path>
+
+</svg></div><div class="by">@YanJosivan <time datetime="2026-12-19">Dec 19, 2026</time></div></header>
+<div class="head"><div><h1>Vera Rubin cash flow calculator</h1><p>Compare buying GPUs with sharing rental revenue. All figures are in US dollars, before tax.</p></div>
+<div class="web-actions"><button type="button" id="share" hidden title="Copy a link with your current assumptions"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.6.6l3-3a5 5 0 0 0-7-7l-1.7 1.7m2.1 5.7a5 5 0 0 0-7.6-.6l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Copy scenario link</button><button id="csv" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"></path></svg>Download CSV</button></div></div><div id="copybox" hidden><label for="copyurl">Copy this scenario link</label><input id="copyurl" type="text" readonly><button type="button" id="closecopy">Done</button></div><div id="sharestatus" role="status" aria-live="polite"></div>
+<noscript>The base case appears below. Enable JavaScript in your browser to edit assumptions or download the monthly data.</noscript>
+<div class="grid">
+<section id="inputs" aria-labelledby="ih">
+<div class="row"><h2 id="ih">Your assumptions</h2><button type="button" id="reset">Reset</button></div>
+<div class="pick"><div class="seg" id="basis" role="group" aria-label="Customer billing terms"><button type="button" data-mode="contract" aria-pressed="true">3-year contract</button><button type="button" data-mode="rolling" aria-pressed="false">Pay as you go</button></div><small id="logic">Full billing at the starting rent for three years. Market rates apply in years 4 and 5.</small></div>
+<div class="controls" id="core"><label><span>GPU count</span><span class="field"><input type="number" inputmode="numeric" required="" id="gpus" min="1" max="1000000" step="1" autocomplete="off" value="576"></span></label>
+<label><span>Starting rent / GPU-hr</span><span class="field">$<input type="number" inputmode="decimal" required="" id="rate" min="0" max="100" step="any" autocomplete="off" value="7.147916"></span></label>
+<label><span>NVIDIA fee / billed hr</span><span class="field">$<input type="number" inputmode="decimal" required="" id="cut" min="0" max="8" step="any" autocomplete="off" value="5"></span></label>
+<label><span>Annual rent decline</span><span class="field"><input type="number" inputmode="decimal" required="" id="fade" min="-20" max="100" step="any" autocomplete="off" value="5">%</span></label>
+<label><span id="fillLabel">Hours billed in years 4–5</span><span class="field"><input type="number" inputmode="decimal" required="" id="fill" min="0" max="100" step="any" autocomplete="off" value="80">%</span></label>
+<label><span>Target annual return</span><span class="field"><input type="number" inputmode="decimal" required="" id="discount" min="0" max="100" step="any" autocomplete="off" value="10">%</span></label></div>
+<small id="targetnote">The target return affects present values only. Cash payments stay the same.</small>
+<div id="error" role="alert"></div>
+<details id="advanced"><summary>Financing, resale &amp; costs</summary>
+<h3>Hardware and financing</h3><div class="controls"><label><span>Rack price</span><span class="field">$<input type="number" inputmode="decimal" required="" id="rack" min="1" max="20" step="any" autocomplete="off" value="7.5">M</span></label>
+<label><span>Resale after 5 years</span><span class="field"><input type="number" inputmode="decimal" required="" id="resale" min="0" max="100" step="any" autocomplete="off" value="15">%</span></label>
+<label><span>Debt / purchase price</span><span class="field"><input type="number" inputmode="decimal" required="" id="loan" min="0" max="100" step="any" autocomplete="off" value="70">%</span></label>
+<label><span>Effective loan rate</span><span class="field"><input type="number" inputmode="decimal" required="" id="debtAPR" min="0" max="100" step="any" autocomplete="off" value="10.35">%</span></label>
+<label><span>Loan term in months</span><span class="field"><input type="number" inputmode="numeric" required="" id="tenor" min="1" max="60" step="1" autocomplete="off" value="36"></span></label></div>
+<small>Each NVL72 rack has 72 GPUs. The loan amortizes in equal monthly principal payments. Set debt to zero to model a cash purchase.</small>
+<h3>Operating costs</h3><div class="controls"><label><span>Capacity per rack</span><span class="field"><input type="number" inputmode="decimal" required="" id="power" min="1" max="800" step="any" autocomplete="off" value="227">kW</span></label>
+<label><span>Site rent / kW / month</span><span class="field">$<input type="number" inputmode="decimal" required="" id="colo" min="0" max="800" step="any" autocomplete="off" value="209.876543"></span></label>
+<label><span>Power cost / site rent</span><span class="field"><input type="number" inputmode="decimal" required="" id="elec" min="0" max="300" step="any" autocomplete="off" value="43.706851">%</span></label>
+<label><span>Extra cloud cost / hr</span><span class="field">$<input type="number" inputmode="decimal" required="" id="extra" min="0" max="20" step="any" autocomplete="off" value="0"></span></label>
+<label><span>NVIDIA cost / hr</span><span class="field">$<input type="number" inputmode="decimal" required="" id="owner" min="0" max="20" step="any" autocomplete="off" value="0"></span></label></div>
+<small id="costexplain">The provider pays $1.30 per installed GPU-hour, including idle time. This includes $0.91 for space, $0.40 for power and $0.00 in other costs. NVIDIA’s extra costs also accrue during idle hours.</small>
+<h3>Revenue above $8</h3><div class="controls"><label><span>NVIDIA share above $8</span><span class="field"><input type="number" inputmode="decimal" required="" id="up" min="0" max="100" step="any" autocomplete="off" value="50">%</span></label></div>
+<small>The split above $8 is unknown. The default 50% only applies to the portion above $8 per billed hour.</small>
+</details>
+<small id="summ">$7.50M per rack · 70% debt at 10.35% · 15% resale</small><a id="jumpto" href="#results">View results ↓</a>
+</section>
+<section id="results" aria-labelledby="rh">
+<div class="caption"><div><h2 id="rh">Five-year results</h2><small id="scope" class="tiny">576 GPUs · Project total</small></div>
+<div class="seg" id="units" role="group" aria-label="Dollar amounts"><button type="button" data-unit="all" aria-pressed="true">Project</button><button type="button" data-unit="gpu" aria-pressed="false">Per GPU</button></div></div>
+<div id="conclusion" aria-live="polite">Sharing saves the provider <b>$18.00M</b> upfront. Buying leaves the provider <b>$38.47M</b> more in present value.</div>
+<div id="table"><table><thead><tr><th scope="col">USD<span>Five years</span></th><th scope="col">NVIDIA<span>Rents out</span></th><th scope="col">Cloud<span>Shares rent</span></th><th scope="col">Cloud<span>Buys GPUs</span></th></tr></thead><tbody><tr class=""><th scope="row">Rent retained</th><td><span title="$116,052,480.00"><span>$116.05M</span></span></td><td><span title="$40,386,867.00"><span>$40.39M</span></span></td><td><span title="$156,439,347.00"><span>$156.44M</span></span></td></tr><tr class=""><th scope="row">Resale proceeds</th><td><span title="$9,000,000.00"><span>$9.00M</span></span></td><td><span title="$0.00"><span>$0</span></span></td><td><span title="$9,000,000.00"><span>$9.00M</span></span></td></tr><tr class="subtotal"><th scope="row">Total receipts</th><td><span title="$125,052,480.00"><span>$125.05M</span></span></td><td><span title="$40,386,867.00"><span>$40.39M</span></span></td><td><span title="$165,439,347.00"><span>$165.44M</span></span></td></tr><tr class=""><th scope="row">Initial value¹</th><td><span title="−$60,000,000.00"><span class="loss">−$60.00M</span></span></td><td><span title="$0.00"><span>$0</span></span></td><td><span title="−$18,000,000.00"><span class="loss">−$18.00M</span></span></td></tr><tr class=""><th scope="row">Operating costs</th><td><span title="$0.00"><span>$0</span></span></td><td><span title="−$32,863,095.53"><span class="loss">−$32.86M</span></span></td><td><span title="−$32,863,095.53"><span class="loss">−$32.86M</span></span></td></tr><tr class=""><th scope="row">Loan payments</th><td><span title="$0.00"><span>$0</span></span></td><td><span title="$0.00"><span>$0</span></span></td><td><span title="−$48,403,270.46"><span class="loss">−$48.40M</span></span></td></tr><tr class="net"><th scope="row">Net cash flow</th><td><span title="$65,052,480.00"><span>$65.05M</span></span></td><td><span title="$7,523,771.47"><span>$7.52M</span></span></td><td><span title="$66,172,981.00"><span>$66.17M</span></span></td></tr><tr class=""><th scope="row">PV of receipts</th><td><span title="$98,657,528.33"><span>$98.66M</span></span></td><td><span title="$33,570,687.01"><span>$33.57M</span></span></td><td><span title="$132,228,215.34"><span>$132.23M</span></span></td></tr><tr class="focus"><th scope="row">NPV at 10%</th><td><span title="$38,657,528.33"><span>$38.66M</span></span></td><td><span title="$7,532,982.41"><span>$7.53M</span></span></td><td><span title="$46,002,562.35"><span>$46.00M</span></span></td></tr><tr class="return"><th scope="row">Annual IRR</th><td><span>39.0%</span></td><td>—</td><td><span>101.3%</span></td></tr></tbody></table></div>
+<div id="definitions"><p><span>¹ NVIDIA’s starting value is the estimated rack price it forgoes. The buyer invests its own equity. Each return uses that starting amount.</span><span><b>Net cash flow</b> includes the initial amount. <b>NPV</b> discounts future cash flows at your target rate. Both exclude any costs you leave out.</span><span>The model assumes $0 upfront for sharing, so IRR does not apply to the provider. After the costs shown, the provider keeps <b>18.6%</b> of its rental share.</span></p></div>
+<button id="csv2" type="button">Download monthly CSV</button>
+</section>
+</div>
+<div class="extras">
+<details class="panel" id="yearsPanel"><summary>Yearly cash flows and rental rates</summary><div class="inside">
+<p id="yearlabel">Undiscounted amounts for the full project. The first row includes the rack value or upfront equity. Year 5 includes resale proceeds for the owner.</p><div id="annual" class="scroll" tabindex="0" role="region" aria-label="Yearly cash flow table"><table><thead><tr><th scope="col">Period</th><th scope="col">Rent / hr</th><th scope="col">Billed per GPU</th><th scope="col">NVIDIA net</th><th scope="col">Cloud shares</th><th scope="col">Cloud buys</th></tr></thead><tbody><tr><th scope="row">Start</th><td>—</td><td>—</td><td><span class="loss">−$60.00M</span></td><td><span>$0</span></td><td><span class="loss">−$18.00M</span></td></tr><tr><th scope="row">Y1</th><td>$7.15</td><td>8,760 h</td><td><span>$25.23M</span></td><td><span>$4.27M</span></td><td><span>$11.98M</span></td></tr><tr><th scope="row">Y2</th><td>$7.15</td><td>8,760 h</td><td><span>$25.23M</span></td><td><span>$4.27M</span></td><td><span>$13.36M</span></td></tr><tr><th scope="row">Y3</th><td>$7.15</td><td>8,760 h</td><td><span>$25.23M</span></td><td><span>$4.27M</span></td><td><span>$14.74M</span></td></tr><tr><th scope="row">Y4</th><td>$6.13</td><td>7,008 h</td><td><span>$20.18M</span></td><td><span class="loss">−$2.02M</span></td><td><span>$18.17M</span></td></tr><tr><th scope="row">Y5</th><td>$5.82</td><td>7,008 h</td><td><span>$29.18M</span></td><td><span class="loss">−$3.25M</span></td><td><span>$25.93M</span></td></tr><tr><th scope="row">Total</th><td>—</td><td>40,296 h</td><td><span>$65.05M</span></td><td><span>$7.52M</span></td><td><span>$66.17M</span></td></tr></tbody></table></div>
+<h3>Rental income per billed GPU-hour</h3>
+<div class="legend"><span>NVIDIA</span><span>Cloud provider</span></div>
+<div id="bars"><div class="bar label"><span>Year</span><span>Revenue split</span><span>Rent</span><span>Cloud</span></div><div class="bar"><span>Y1</span><div role="img" aria-label="NVIDIA $5.00, cloud provider $2.15" class="stack"><i style="width:69.95046210720886%"></i><i style="width:30.04953789279113%"></i></div><span>$7.15</span><b>$2.15</b></div><div class="bar"><span>Y2</span><div role="img" aria-label="NVIDIA $5.00, cloud provider $2.15" class="stack"><i style="width:69.95046210720886%"></i><i style="width:30.04953789279113%"></i></div><span>$7.15</span><b>$2.15</b></div><div class="bar"><span>Y3</span><div role="img" aria-label="NVIDIA $5.00, cloud provider $2.15" class="stack"><i style="width:69.95046210720886%"></i><i style="width:30.04953789279113%"></i></div><span>$7.15</span><b>$2.15</b></div><div class="bar"><span>Y4</span><div role="img" aria-label="NVIDIA $5.00, cloud provider $1.13" class="stack"><i style="width:69.95046210720886%"></i><i style="width:15.787037892791114%"></i></div><span>$6.13</span><b>$1.13</b></div><div class="bar"><span>Y5</span><div role="img" aria-label="NVIDIA $5.00, cloud provider $0.82" class="stack"><i style="width:69.95046210720886%"></i><i style="width:11.500162892791122%"></i></div><span>$5.82</span><b>$0.82</b></div></div><p class="info" id="breakeven">With 80% of hours billed, the provider needs <b>$6.63</b> per billed hour to cover operating costs. At the projected year-five rate of $5.82, the provider would break even if NVIDIA took <b>$4.19</b> per hour. In year 5 the provider’s net cash flow under sharing is <b><span class="loss">−$3.25M</span></b>.</p>
+</div></details>
+<details class="panel" id="testPanel"><summary>Break-even prices and sensitivity tests</summary><div class="inside">
+<h3>How much could NVIDIA take per billed hour?</h3>
+<p>Holding everything else constant, the table shows the minimum fee NVIDIA needs and the most a provider could pay. Each side must match its best available alternative over five years.</p>
+<div class="scroll" tabindex="0" id="feeTable" role="region" aria-label="Hourly fee thresholds"><table><thead><tr><th scope="col">Alternative</th><th scope="col">Threshold / billed hour</th><th scope="col">Works at $5.00?</th></tr></thead><tbody><tr class=""><th scope="row">NVIDIA could sell the system</th><td>Minimum $2.923</td><td><span class="good">Yes</span></td></tr><tr class=""><th scope="row">Provider would pass on the order</th><td>Maximum $5.405</td><td><span class="good">Yes</span></td></tr><tr class=""><th scope="row">Provider could buy the GPUs</th><td>Maximum $2.933</td><td><span class="loss">No</span></td></tr></tbody></table></div><p class="info" id="feeTest">If the provider cannot buy, both sides can accept <strong>$2.923 to $5.405</strong> per billed hour. If it can buy, both sides can accept <strong>$2.923 to $2.933</strong> per billed hour. The test includes only the costs entered and uses unrounded thresholds between $0 and $8.</p>
+<h3>One change at a time</h3><p id="scenNote">Each row changes one assumption for the full project. NVIDIA’s NPV uses the full rack price as the alternative. Each cloud column shows the provider’s NPV under that option.</p><div class="scroll" tabindex="0" id="sens" role="region" aria-label="Sensitivity analysis"><table><thead><tr><th scope="col">Scenario</th><th scope="col">NVIDIA</th><th scope="col">Cloud shares</th><th scope="col">Cloud buys</th></tr></thead><tbody><tr class=""><th scope="row">Current assumptions</th><td><span>$38.66M</span></td><td><span>$7.53M</span></td><td><span>$46.00M</span></td></tr><tr class=""><th scope="row">Full three-year order</th><td><span>$38.66M</span></td><td><span>$7.53M</span></td><td><span>$46.00M</span></td></tr><tr class=""><th scope="row">Pay as you go</th><td><span>$25.54M</span></td><td><span class="loss">−$1.56M</span></td><td><span>$23.80M</span></td></tr><tr class=""><th scope="row">Flat rent</th><td><span>$38.66M</span></td><td><span>$13.94M</span></td><td><span>$52.41M</span></td></tr><tr class=""><th scope="row">Rent falls 10% a year</th><td><span>$37.84M</span></td><td><span>$2.74M</span></td><td><span>$40.39M</span></td></tr><tr class=""><th scope="row">10% resale</th><td><span>$36.79M</span></td><td><span>$7.53M</span></td><td><span>$44.14M</span></td></tr><tr class=""><th scope="row">20% resale</th><td><span>$40.52M</span></td><td><span>$7.53M</span></td><td><span>$47.87M</span></td></tr><tr class=""><th scope="row">$7M rack</th><td><span>$42.28M</span></td><td><span>$7.53M</span></td><td><span>$49.64M</span></td></tr><tr class=""><th scope="row">$8M rack</th><td><span>$35.03M</span></td><td><span>$7.53M</span></td><td><span>$42.36M</span></td></tr><tr class=""><th scope="row">15% loan rate</th><td><span>$38.66M</span></td><td><span>$7.53M</span></td><td><span>$43.56M</span></td></tr><tr class=""><th scope="row">Extra $0.40 per installed hour</th><td><span>$38.66M</span></td><td><span class="loss">−$462.6K</span></td><td><span>$38.01M</span></td></tr><tr class=""><th scope="row">NVIDIA takes the first $4</th><td><span>$20.04M</span></td><td><span>$26.15M</span></td><td><span>$46.00M</span></td></tr></tbody></table></div>
+</div></details>
+<details class="panel" id="method"><summary>How it works and where the numbers come from</summary>
+<div class="inside">
+<h3>Reading the results</h3>
+<ul>
+<li><strong>Revenue sharing.</strong> NVIDIA retains the server and takes the first part of the hourly rental revenue, up to the amount actually billed. The provider keeps the rest up to $8. Above $8, both parties share the excess. The model assumes no guaranteed minimum payment or early exit.</li>
+<li><strong>Buying.</strong> The provider keeps all customer rental payments, contributes equity upfront, repays debt and receives the resale proceeds. Both options assume identical customer payments, colocation costs and electricity costs.</li>
+<li><strong>Net cash flow.</strong> The model adds retained rent and resale, then subtracts the upfront amount, operating costs and loan payments. The NVIDIA column includes the value of the rack as a day-one opportunity cost. It approximates the proceeds NVIDIA forgoes and the cost of other components needed to own the system. The actual mix is undisclosed.</li>
+<li><strong>Present value.</strong> The model discounts 60 monthly payments at your target annual return, converted to an effective monthly rate. It values upfront equity and the rack at month zero. Net present value (NPV) includes the upfront amount. The gross receipts line includes rent and resale before costs. Totals use unrounded numbers.</li>
+<li><strong>Annual internal rate of return (IRR).</strong> This is the annualized rate at which NPV equals zero. NVIDIA’s IRR uses the rack value as its starting investment. Buying uses the provider’s upfront equity. A dash marks a zero initial investment or a cash flow pattern without a conventional IRR. IRR is an output. Changing the target return changes NPV.</li>
+<li><strong>Timing.</strong> Each month has 730 hours. With a three-year contract, the starting price applies to all hours for 36 months. Year four reflects three years of compounded market price changes and year five reflects four. Pay-as-you-go billing applies the selected percentage from day one and resets the rate annually. Billable hours measure hours sold, which may differ from physical GPU usage.</li>
+<li><strong>Scope.</strong> The five-year term, 5% rent decline, 80% of hours billed after expiry, 15% resale and 10% target return are assumptions. Net resale proceeds go to the owner in month 60. The model allocates rack cost pro rata to each GPU, even for partial racks. It omits taxes, deposits, ramp-up delays, working capital and any unentered costs such as support, networking or overhead. The results are illustrative and exclude any cash costs left out of the inputs. This is not investment advice.</li>
+</ul>
+<h3>Pricing and cost references</h3>
+<ol>
+<li><strong>Canadian service order.</strong> WhiteFiber’s <a href="https://www.sec.gov/Archives/edgar/data/2042022/000121390026088026/ea0300877-10q_whitefiber.htm" target="_blank" rel="noopener noreferrer">Q2 2026 filing</a> describes a potential $108.2 million for 576 VR200 GPUs over 36 months for Prime Intellect. The <a href="https://www.sec.gov/Archives/edgar/data/2042022/000121390026117728/ea0310427-10q_whitefiber.htm" target="_blank" rel="noopener noreferrer">Q3 filing</a> confirms the scale and targets a first-half 2027 start. The default rate is $108.2 million divided by 576 GPUs, 36 months and 730 hours, or about $7.15 per GPU-hour. This treats all service revenue as eligible for sharing, even if some covers storage or networking. The order is a pricing reference only. There is no assumption that WhiteFiber signed the proposed split or guaranteed payment.</li>
+<li><strong>Proposed terms.</strong> <a href="https://www.businesstimes.com.sg/companies-markets/nvidia-proposes-new-revenue-sharing-terms-cloud-providers" target="_blank" rel="noopener noreferrer">Bloomberg, Dec 17, 2026, US time</a> reported a proposed first $5 per hour for NVIDIA, revenue from $5 to $8 for the provider and an unspecified split above $8. Future price resets, minimums and termination rights remain open.</li>
+<li><strong>Rack cost.</strong> <a href="https://epoch.ai/data/ai-chip-sales-documentation/methodology" target="_blank" rel="noopener noreferrer">Epoch AI</a> estimated $7 million to $8 million per NVL72 rack in late 2026. The midpoint is $7.5 million. Its estimated $75,000 in NVIDIA compute revenue per GPU covers only part of a full rack. <a href="https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/system-hardware" target="_blank" rel="noopener noreferrer">NVIDIA’s reference design</a> lists 72 GPUs and up to 227 kW of thermal design power. The model uses that figure to estimate leased capacity. Actual power draw can differ.</li>
+<li><strong>Site and electricity.</strong> WhiteFiber’s Q3 filing describes a separate Canadian agreement for roughly $34 million over 60 months for 2.7 MW. That implies about $210 per kW per month. The cloud segment’s $823,000 in electricity costs and $1.883 million in data center rent give a proxy for electricity costs. Actual project costs may differ.</li>
+<li><strong>Financing.</strong> The 10.35% effective interest rate comes from WhiteFiber’s separate Iceland loan. That facility has an initial two-year term, potential extensions to four years and quarterly repayments. <a href="https://www.amcompute.com/gpulenders/gpu-loans" target="_blank" rel="noopener noreferrer">American Compute</a> describes typical loans covering 50% to 80% of equipment cost. This model assumes 70% debt for 36 months.</li>
+<li><strong>Other price signals.</strong> <a href="https://www.aguasto.com/marketplace" target="_blank" rel="noopener noreferrer">Aguasto</a> listed an indicative $11.80 per GPU-hour for two racks over 36 months with a 30% prepayment. <a href="https://www.civo.com/ai/vera-rubin-gpu" target="_blank" rel="noopener noreferrer">Civo</a> listed early reservations from $11. The differences in size, deposits and terms limit comparisons.</li>
+<li><strong>Historical context.</strong> A <a href="https://rockgpu.com/rent-a100" target="_blank" rel="noopener noreferrer">historical Lambda listing</a> shows $1.79 per GPU-hour in 2024 for an eight-GPU A100 80GB node. <a href="https://lambda.com/instances" target="_blank" rel="noopener noreferrer">Lambda’s price list</a> showed $3.19 at the time of research. <a href="https://s201.q4cdn.com/141608511/files/doc_financials/2027/q1/NVDA-Q1-2027-Earnings-Call-20-May-2026-5_00-PM-ET.pdf" target="_blank" rel="noopener noreferrer">NVIDIA’s May 2026 earnings call</a> described a nearly 15% year-to-date increase in A100 cloud pricing. These examples do not establish a future rental or resale curve for Rubin.</li>
+</ol></div></details>
+</div>
+<footer><span>Independent analysis by <b>@YanJosivan</b> · Dec 19, 2026</span><span>WhiteFiber’s order is a pricing benchmark only.</span></footer>
+</main>
+<script>
+const baseInputs={mode:'contract',rate:108200000/(576*36*730),cut:5,fade:5,fill:80,resale:15,discount:10,rack:7.5,loan:70,debtAPR:10.35,tenor:36,extra:0,owner:0,power:227,colo:34000000/(60*2700),elec:823/1883*100,up:50};
+const rateOrder=baseInputs.rate;
+function calc(q){
+ const k=q.rack*1e6/72,loan=k*q.loan/100,equity=k-loan,scrap=k*q.resale/100;
+ const dc=q.power/72*q.colo/730,energy=dc*q.elec/100,site=dc+energy+q.extra;
+ const rm=(1+q.debtAPR/100)**(1/12)-1;
+ const series=[],yr=[];
+ let nvp=0, cp=0,sk=0,w=0,ann=0,billpv=0,interest=0,ds=0,paid=0,cc=0,ac=0,ownership=0,sale=0,full=0;
+ for (let m=1; m<=60; m++){
+  const t=Math.floor((m-1)/12),fixed=q.mode==='contract'&&m<=36;
+  const p= q.rate*(1-q.fade/100)**(fixed?0:t);
+  const h=730*(fixed?1:q.fill/100);
+  const n=Math.min(q.cut,p)+Math.max(0,p-8)*q.up/100;
+  const priceC=p-n,med=h*p, nv=h*n, cv=h*priceC;
+  const op=730*site,expense=730*q.owner,term=m===60?scrap:0;
+  const debtPay=m<=q.tenor?loan/q.tenor:0,int=m<=q.tenor?((q.tenor+1-m)*debtPay)*rm:0;
+  const df=(1+q.discount/100)**(-m/12);
+  const buy=med-op-debtPay-int+term,share=cv-op;
+  nvp+=df*nv;cp+=df*cv;sk+=df*term;w+=df*op;ann+=df*730;billpv+=df*h;interest+=int;ds+=df*(debtPay+int);paid+=df*med;cc+=df*share;ac+=df*buy;ownership+=df*expense;sale+=df*(nv+term-expense);full+=h;
+  if(!yr[t])yr[t]={t:t+1,p,n,priceC,h:0,nv:0,cv:0,op:0,interest:0,prin:0,term:0,buy:0,share:0,dfnv:0,dfshare:0,dfbuy:0,dc:0,elec:0};
+  const a=yr[t]; a.h+=h;a.nv+=nv;a.cv+=cv;a.op+=op;a.interest+=int;a.prin+=debtPay;a.term+=term;a.buy+=buy;a.share+=share;a.dfnv+=df*(nv+term-expense);a.dfshare+=df*share;a.dfbuy+=df*buy;a.dc+=730*dc;a.elec+=730*energy;
+  series.push({m,p,h,nv,cv,op,expense,int,debtPay,term,buy,share,df});
+ }
+ const cloudBuy=ac-equity, dNv=sale-k,adv=cc-cloudBuy;
+ const irr=(cost,flow)=>{
+  const val=r=>series.reduce((s,a)=>s+flow(a)/(1+r)**(a.m/12),-cost);
+  let l=0,r=5;
+  if(val(l)<0||val(r)>0)return null;
+  for(let j=0;j<45;j++){let v=(l+r)/2;if(val(v)>0)l=v;else r=v}
+  return (l+r)/2;
+ };
+ const hurdle=irr(k,a=>a.nv+a.term);
+ return {yr,series,k,loan,equity,scrap,dc,energy,site,nvp,cp,sk,w,ann,billpv,interest,ds,paid,cc,cloudBuy,ownership,sale,dNv,adv,hurdle,full,cloudLimit:cp/ann,nvRoom:dNv/ann,cloudRoom:cc/ann,breakEvenRate:q.cut+site/(q.fill/100),cNoDebt:paid-w+sk-k,return3:yr.slice(0,3).reduce((s,d)=>s+d.dfshare,0),nv3:yr.slice(0,3).reduce((s,d)=>s+d.dfnv,0),deltaNoLending:equity+ds-k};
+}
+// Price the first revenue tier, preserving both the USD 8 threshold and any upside split.
+function bounds(q,o){
+ const pv=fee=>o.series.reduce((s,a)=>s+a.df*a.h*(Math.min(fee,a.p)+Math.max(a.p-8,0)*q.up/100),0);
+ function solve(target,minimum){
+  if(minimum?pv(8)<target-1e-7:pv(0)>target+1e-7)return null;
+  let lo=0,hi=8;
+  for(let i=0;i<44;i++){
+   const m=(hi+lo)/2;
+   if(minimum?pv(m)>=target-1e-8:pv(m)>target+1e-8)hi=m;else lo=m;
+  }
+  return minimum?hi:lo;
+ }
+ const low=solve(o.k+o.ownership-o.sk,true),free=solve(o.paid-o.w,false),
+       funded=solve(o.paid-o.w-Math.max(0,o.cloudBuy),false);
+ return {low,free,funded};
+}
+if(typeof module!=="undefined")module.exports={baseInputs,calc,rateOrder,bounds};
+
+const $=id=>document.getElementById(id);
+const inputs={...baseInputs,gpus:576};
+const keys=Object.keys(inputs).filter(k=>k!=='mode');
+const num=(v,d=0)=>Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(v,d=2)=>(v<-.00000001?'−':'')+'$'+num(v,d);
+const pct=(r,d=1)=>r==null?'—':(r<0?'−':'')+num(r*100,d)+'%';
+const text=(id,s)=>{$(id).textContent=s};
+const html=(id,s)=>{$(id).innerHTML=s};
+const cell=(x,s)=>'<span'+(x<-.000001?' class="loss"':'')+'>'+s+'</span>';
+const brief=(v,compact=false)=>{
+ const a=Math.abs(v);
+ if(a>=1e9)return usd(v/1e9,2)+'B';
+ if(a>=1e6)return usd(v/1e6,2)+'M';
+ if(a>=1e5&&compact)return usd(v/1e3,1)+'K';
+ return usd(v,a<1&&a!==0?2:0);
+};
+function table(heading,rows){
+ return '<table><thead><tr>'+heading.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([title,first,second,third,style])=>'<tr class="'+(style||'')+'"><th scope="row">'+title+'</th>'+[first,second,third].filter(x=>x!==undefined).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function irr(initial,flows){
+ if(initial<=1e-10)return null;
+ let seenPositive=false;
+ for(const v of flows){if(v>1e-8)seenPositive=true;if(seenPositive&&v< -1e-8)return null}
+ if(!seenPositive)return null;
+ // Let x be the effective one-month discount factor. Cash flows have one change of sign.
+ const npv=x=>{let v=0;for(let i=flows.length-1;i>=0;i--)v=(v+flows[i])*x;return v-initial};
+ let lo=0,hi=1;while(npv(hi)<0&&hi<128)hi*=2;
+ if(npv(hi)<0)return null;
+ for(let i=0;i<85;i++){const m=(lo+hi)/2;if(npv(m)>0)hi=m;else lo=m}
+ const r=((hi+lo)/2)**(-12)-1;
+ return Number.isFinite(r)?r:null;
+}
+let mode='contract',unit='all',state=null;
+const press=(selector,field,value)=>document.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[field]===value)));
+function reset(){
+ mode='contract';unit='all';
+ for(const k of keys){const v=String(+inputs[k].toFixed(6));$(k).value=v;$(k).setAttribute('value',v)}
+ draw();
+}
+function draw(){
+ press('[data-mode]','mode',mode);press('[data-unit]','unit',unit);
+ const q={mode};let invalid=null;
+ for(const k of keys){
+  const el=$(k),v=el.valueAsNumber;
+  if(!el.validity.valid||!Number.isFinite(v)){invalid=el;break}
+  q[k]=v===+inputs[k].toFixed(6)?inputs[k]:v;
+ }
+ document.body.classList.toggle('stale',!!invalid);
+ $('copybox').hidden=true;$('share').disabled=$('csv').disabled=$('csv2').disabled=!!invalid;
+ if(invalid){
+  const name=invalid.closest('label').firstElementChild.textContent;
+  text('error',name+' must be '+(invalid.step==='1'?'a whole number ':'')+'between '+invalid.min+' and '+invalid.max+'. Showing the previous results.');
+  return;
+ }
+ text('error','');
+ const all=unit==='all',scale=all?q.gpus:1,ct=q.mode==='contract',o=calc(q),e=o.yr[4];
+ const amount=v=>brief(v*scale,all),cash=v=>cell(v,amount(v));
+ const exact=v=>usd(v*scale,2),compact=(v,d=2)=>(v<0?'−':'')+num(v,d);
+ const total=fn=>o.series.reduce((t,a)=>t+fn(a),0);
+ const nRent=total(a=>a.nv),cRent=total(a=>a.cv),billing=nRent+cRent,op=total(a=>a.op),fees=total(a=>a.expense);
+ const receipts=[nRent+o.scrap,cRent,billing+o.scrap],upfront=[o.k,0,o.equity],debt=o.loan+o.interest;
+ const net=[receipts[0]-o.k-fees,receipts[1]-op,receipts[2]-op-debt-o.equity];
+ const pvGross=[o.nvp+o.sk,o.cp,o.paid+o.sk],pvNet=[o.dNv,o.cc,o.cloudBuy];
+ const annual=[irr(o.k,o.series.map(a=>a.nv+a.term-a.expense)),null,irr(o.equity,o.series.map(a=>a.buy))];
+ state={o,q,all,scale,net,pvNet,annual,receipts,pvGross};
+ const fee=usd(q.cut),rate=compact(q.discount,q.discount%1?2:0)+'%';
+ text('logic',ct?'Full billing at the starting rent for three years. Market rates apply in years 4 and 5.':'Billing follows the selected percentage from day one. Rent resets every year.');
+ text('fillLabel',ct?'Hours billed in years 4–5':'Hours billed each year');
+ text('scope',all?num(q.gpus)+' GPU'+(q.gpus===1?'':'s')+' · Project total':'One GPU · Allocated rack cost');
+ text('summ',usd(q.rack,2)+'M per rack · '+compact(q.loan,q.loan%1?1:0)+'% debt at '+compact(q.debtAPR,2)+'% · '+compact(q.resale,q.resale%1?1:0)+'% resale');
+ text('costexplain','The provider pays '+usd(o.site)+' per installed GPU-hour, including idle time. This includes '+usd(o.dc)+' for space, '+usd(o.energy)+' for power and '+usd(q.extra)+' in other costs. NVIDIA’s extra costs also accrue during idle hours.');
+ const intro=o.equity>1e-8?'Sharing saves the provider <b>'+amount(o.equity)+'</b> upfront. ':'Neither option requires upfront equity. ';
+ const difference=Math.abs(o.adv)<.00001?'Both options have the same present value.':(o.adv<0?'Buying':'Sharing')+' leaves the provider <b>'+amount(Math.abs(o.adv))+'</b> more in present value.';
+ html('conclusion',intro+difference+(o.cc<0&&o.cloudBuy<0?' Both options fall short of the target return.':''));
+ const formatCash=(v)=>'<span title="'+exact(v)+'">'+cash(v)+'</span>';
+ const row=(label,a,cl='')=>[label,...a.map(formatCash),cl];
+ html('table',table(['USD<span>Five years</span>','NVIDIA<span>Rents out</span>','Cloud<span>Shares rent</span>','Cloud<span>Buys GPUs</span>'],[
+  row('Rent retained',[nRent,cRent,billing]),
+  row('Resale proceeds',[o.scrap,0,o.scrap]),
+  row('Total receipts',receipts,'subtotal'),
+  row('Initial value¹',upfront.map(v=>-v)),
+  row('Operating costs',[-fees,-op,-op]),
+  row('Loan payments',[0,0,-debt]),
+  row('Net cash flow',net,'net'),
+  row('PV of receipts',pvGross),
+  row('NPV at '+rate,pvNet,'focus'),
+  ['Annual IRR',...annual.map(v=>v===null?'—':cell(v,pct(v))),'return']
+ ]));
+ const frac=cRent>1e-8?net[1]/cRent:null;
+ const keep=frac===null?'The provider retains no rent before expenses.':frac>=0?'After the costs shown, the provider keeps <b>'+pct(frac)+'</b> of its rental share.':'Operating costs exceed the provider’s rental share by <b>'+amount(-net[1])+'</b>.';
+ html('definitions','<p><span>¹ NVIDIA’s starting value is the estimated rack price it forgoes. The buyer invests its own equity. Each return uses that starting amount.</span><span><b>Net cash flow</b> includes the initial amount. <b>NPV</b> discounts future cash flows at your target rate. Both exclude any costs you leave out.</span><span>The model assumes $0 upfront for sharing, so IRR does not apply to the provider. '+keep+'</span></p>');
+ const hdr=all?'the full project':'one GPU';
+ text('yearlabel','Undiscounted amounts for '+hdr+'. The first row includes the rack value or upfront equity. Year 5 includes resale proceeds for the owner.');
+ const yrRows=[['Start','—','—',cash(-o.k),cash(0),cash(-o.equity)],...o.yr.map(a=>['Y'+a.t,usd(a.p),num(a.h)+' h',cash(a.nv+a.term-8760*q.owner),cash(a.share),cash(a.buy)]),['Total','—',num(o.full)+' h',...net.map(cash)]];
+ html('annual','<table><thead><tr>'+['Period','Rent / hr','Billed per GPU','NVIDIA net','Cloud shares','Cloud buys'].map(s=>'<th scope="col">'+s+'</th>').join('')+'</tr></thead><tbody>'+yrRows.map(a=>'<tr><th scope="row">'+a[0]+'</th>'+a.slice(1).map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table>');
+ const max=Math.max(...o.yr.map(d=>d.p),.00001);
+ html('bars','<div class="bar label"><span>Year</span><span>Revenue split</span><span>Rent</span><span>Cloud</span></div>'+o.yr.map(d=>'<div class="bar"><span>Y'+d.t+'</span><div role="img" aria-label="NVIDIA '+usd(d.n)+', cloud provider '+usd(d.priceC)+'" class="stack"><i style="width:'+d.n/max*100+'%"></i><i style="width:'+d.priceC/max*100+'%"></i></div><span>'+usd(d.p)+'</span><b>'+usd(d.priceC)+'</b></div>').join(''));
+ let hurdle='There are no billed hours in year 5.';
+ if(q.fill>0){
+  const cost=o.site/(q.fill/100),room=8-q.cut,r=cost<=room?q.cut+cost:q.up<100?8+(cost-room)/(1-q.up/100):Infinity;
+  hurdle=o.site===0?'The provider has no operating costs in this scenario.':Number.isFinite(r)?'With '+q.fill+'% of hours billed, the provider needs <b>'+usd(r)+'</b> per billed hour to cover operating costs.':'No hourly rate covers operating costs at this split.';
+  if(o.site>0 && e.p<=8 && e.share<0){
+    const cap=e.p-cost;
+    hurdle+=cap>=0?' At the projected year-five rate of '+usd(e.p)+', the provider would break even if NVIDIA took <b>'+usd(cap)+'</b> per hour.':' Even a zero fee in year 5 would leave the provider short.';
+  }
+ }
+ html('breakeven',hurdle+' In year 5 the provider’s net cash flow under sharing is <b>'+cash(e.share)+'</b>.');
+ const bd=bounds(q,o),show=v=>v===null?'None':usd(v,3);
+ const pass=(v,lower)=>v===null||(lower?q.cut+1e-7<v:q.cut-1e-7>v)?'<span class="loss">No</span>':'<span class="good">Yes</span>';
+ html('feeTable',table(['Alternative','Threshold / billed hour','Works at '+fee+'?'],[
+ ['NVIDIA could sell the system','Minimum '+show(bd.low),pass(bd.low,true)],
+ ['Provider would pass on the order','Maximum '+show(bd.free),pass(bd.free,false)],
+ ['Provider could buy the GPUs','Maximum '+show(bd.funded),pass(bd.funded,false)]]));
+ const range=hi=>hi==null||bd.low==null||hi+1e-7<bd.low?'there is no overlap':'both sides can accept <strong>'+show(bd.low)+' to '+show(hi)+'</strong> per billed hour';
+ html('feeTest','If the provider cannot buy, '+range(bd.free)+'. If it can buy, '+range(bd.funded)+'. The test includes only the costs entered and uses unrounded thresholds between $0 and $8.');
+ text('scenNote','Each row changes one assumption for '+hdr+'. NVIDIA’s NPV uses the full rack price as the alternative. Each cloud column shows the provider’s NPV under that option.');
+ const tests=[['Current assumptions',{}],['Full three-year order',{mode:'contract'}],['Pay as you go',{mode:'rolling'}],['Flat rent',{fade:0}],['Rent falls 10% a year',{fade:10}],['10% resale',{resale:10}],['20% resale',{resale:20}],['$7M rack',{rack:7}],['$8M rack',{rack:8}],['15% loan rate',{debtAPR:15}],['Extra $0.40 per installed hour',{extra:q.extra+.4}],['NVIDIA takes the first $4',{cut:4}]];
+ html('sens',table(['Scenario','NVIDIA','Cloud shares','Cloud buys'],tests.map(([s,v])=>{const z=calc({...q,...v});return [s,cash(z.dNv),cash(z.cc),cash(z.cloudBuy)]})));
+}
+function monthlyCSV(){
+ const {o,q,all,scale}=state;
+ const header=['Month','GPUs in view','Rent per billed GPU hour USD','Billed hours per GPU','Customer payments USD','NVIDIA rent USD','Cloud rent after split USD','Cloud operating costs USD','NVIDIA holding costs USD','Interest USD','Loan principal USD','Resale to owner USD','Cloud net if buying USD','Cloud net if sharing USD','NVIDIA net vs rack USD','Discount factor','Cloud PV if buying USD','Cloud PV if sharing USD','NVIDIA PV vs rack USD'];
+ const rows=[header,[0,scale,0,0,0,0,0,0,0,0,0,0,-o.equity*scale,0,-o.k*scale,1,-o.equity*scale,0,-o.k*scale]];
+ for(const a of o.series){
+  const nv=a.nv+a.term-a.expense;
+  rows.push([a.m,scale,a.p,a.h,...[a.h*a.p,a.nv,a.cv,a.op,a.expense,a.int,a.debtPay,a.term,a.buy,a.share,nv].map(v=>v*scale),a.df,...[a.buy,a.share,nv].map(v=>v*scale*a.df)]);
+ }
+ return '\ufeff'+rows.map(row=>row.map(v=>typeof v==='number'?+v.toFixed(10):v).join(',')).join('\r\n');
+}
+function download(){
+ const href=URL.createObjectURL(new Blob([monthlyCSV()],{type:'text/csv;charset=utf-8'}));
+ const el=document.createElement('a');el.href=href;el.download='Rubin_60M_'+mode+'_'+(unit==='all'?state.scale+'_GPUs':'per_GPU')+'.csv';
+ document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(href),5000);
+}
+$('reset').addEventListener('click',reset);
+['csv','csv2'].forEach(k=>$(k).addEventListener('click',download));
+keys.forEach(k=>{ $(k).addEventListener('input',draw); $(k).addEventListener('focus',event=>event.target.select()) });
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;draw()}));
+document.querySelectorAll('[data-unit]').forEach(b=>b.addEventListener('click',()=>{unit=b.dataset.unit;draw()}));
+reset();
+
+
+const browserPage=location.protocol==='https:'||location.protocol==='http:';
+let toastTimer;
+function notifyResult(message){
+ clearTimeout(toastTimer);text('sharestatus',message);
+ toastTimer=setTimeout(()=>text('sharestatus',''),2400)
+}
+function shareURL(){
+ const params=new URLSearchParams();
+ if(mode!=='contract')params.set('mode',mode);
+ if(unit!=='all')params.set('unit',unit);
+ for (const k of keys) {
+  if($(k).valueAsNumber!==+inputs[k].toFixed(6))params.set(k,String($(k).valueAsNumber));
+ }
+ const u=new URL(location.href);u.search='';u.hash=params.size?'v1&'+params.toString():'';
+ return u.href;
+}
+function restoreScenario(){
+ const hash=location.hash;
+ if(hash&&hash!=='#v1'&&!hash.startsWith('#v1&'))return;
+ reset();
+ if(!hash)return;
+ const values=new URLSearchParams(hash.slice(1));
+ mode=values.get('mode')==='rolling'?'rolling':'contract';unit=values.get('unit')==='gpu'?'gpu':'all';
+ let skipped=false;
+ for(const k of keys){
+  if(!values.has(k))continue;
+  const raw=values.get(k),el=$(k),v=Number(raw);
+  if(!raw.trim()||!Number.isFinite(v)||v<+el.min||v>+el.max||(el.step==='1'&&!Number.isInteger(v))){skipped=true;continue}
+  el.value=String(v);
+ }
+ draw();
+ if(skipped)notifyResult('Some values were outside the allowed range. Defaults were used for those fields.');
+}
+if(browserPage){
+ $('share').hidden=false;
+ $('share').addEventListener('click',async()=>{
+  if(document.body.classList.contains('stale'))return;
+  const url=shareURL();
+  try{await navigator.clipboard.writeText(url);notifyResult('Scenario link copied')}catch{
+    $('copybox').hidden=false;$('copyurl').value=url;$('copyurl').focus();$('copyurl').select();
+  }
+ });
+ $('closecopy').addEventListener('click',()=>{$('copybox').hidden=true;$('share').focus()});
+ $('reset').addEventListener('click',()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)});
+ $('jumpto').addEventListener('click',ev=>{ev.preventDefault();$('results').scrollIntoView({block:'start'})});
+ window.addEventListener('hashchange',restoreScenario);
+ if(location.hash.startsWith('#v1'))restoreScenario();
+}
+</script>
+</body></html>
